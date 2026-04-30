@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gincaninha JR — Desafio do Dia</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@400;600;700;900&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --amarelo: #FFD600;
+      --azul: #1565C0;
+      --verde: #2E7D32;
+      --verde-claro: #43A047;
+      --branco: #FFFFFF;
+      --preto: #0A0A0A;
+      --cinza: #1a1a1a;
+      --cinza2: #2a2a2a;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: var(--preto);
+      color: var(--branco);
+      font-family: 'Barlow', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ---- FIELD LINES BACKGROUND ---- */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        repeating-linear-gradient(90deg, rgba(255,255,255,0.02) 0px, rgba(255,255,255,0.02) 1px, transparent 1px, transparent 80px),
+        repeating-linear-gradient(0deg, rgba(255,255,255,0.02) 0px, rgba(255,255,255,0.02) 1px, transparent 1px, transparent 80px);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ---- ALERT BANNER ---- */
+    #alert-banner {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 1000;
+      background: var(--amarelo);
+      color: var(--preto);
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.1rem;
+      letter-spacing: 0.1em;
+      text-align: center;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      cursor: pointer;
+      animation: pulse-banner 2s ease-in-out infinite;
+    }
+
+    #alert-banner .close-btn {
+      margin-left: 12px;
+      background: var(--preto);
+      color: var(--amarelo);
+      border: none;
+      border-radius: 50%;
+      width: 22px; height: 22px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      font-weight: 900;
+      line-height: 22px;
+      flex-shrink: 0;
+    }
+
+    @keyframes pulse-banner {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.85; }
+    }
+
+    /* ---- WRAPPER ---- */
+    .wrapper {
+      position: relative;
+      z-index: 1;
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 80px 20px 60px;
+    }
+
+    /* ---- HEADER ---- */
+    header {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+
+    .flag-stripe {
+      display: flex;
+      height: 6px;
+      border-radius: 3px;
+      overflow: hidden;
+      margin-bottom: 24px;
+    }
+    .flag-stripe span { flex: 1; }
+    .flag-stripe .s1 { background: var(--verde-claro); }
+    .flag-stripe .s2 { background: var(--amarelo); }
+    .flag-stripe .s3 { background: var(--azul); }
+
+    .logo-tag {
+      display: inline-block;
+      background: var(--amarelo);
+      color: var(--preto);
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 0.85rem;
+      letter-spacing: 0.15em;
+      padding: 4px 14px;
+      border-radius: 2px;
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(3.2rem, 12vw, 5.5rem);
+      line-height: 0.92;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    h1 .hexa {
+      color: var(--amarelo);
+      display: block;
+    }
+
+    .subtitle {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 600;
+      font-size: 1rem;
+      color: rgba(255,255,255,0.45);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-top: 10px;
+    }
+
+    /* ---- DATE BADGE ---- */
+    .date-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--cinza2);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 4px;
+      padding: 6px 14px;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 600;
+      font-size: 0.85rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.5);
+      margin-top: 18px;
+    }
+    .date-badge .dot { width: 7px; height: 7px; background: var(--verde-claro); border-radius: 50%; animation: blink 1.5s infinite; }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.2} }
+
+    /* ---- COUNTDOWN ---- */
+    #countdown-section {
+      background: var(--cinza2);
+      border: 1px solid rgba(255,214,0,0.15);
+      border-radius: 12px;
+      padding: 28px 24px;
+      margin-bottom: 24px;
+      text-align: center;
+    }
+
+    .countdown-label {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 700;
+      font-size: 0.78rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--amarelo);
+      margin-bottom: 16px;
+    }
+
+    .countdown-grid {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .countdown-unit {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .countdown-num {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(2.8rem, 10vw, 4.5rem);
+      line-height: 1;
+      color: var(--branco);
+      min-width: 2ch;
+      text-align: center;
+    }
+
+    .countdown-sep {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(2.5rem, 9vw, 4rem);
+      line-height: 1;
+      color: rgba(255,255,255,0.2);
+      align-self: flex-start;
+      padding-top: 2px;
+    }
+
+    .countdown-sub {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 0.65rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.3);
+    }
+
+    .countdown-note {
+      margin-top: 14px;
+      font-size: 0.8rem;
+      color: rgba(255,255,255,0.3);
+    }
+
+    /* ---- CHALLENGE CARD ---- */
+    #challenge-card {
+      background: linear-gradient(135deg, #111 0%, var(--cinza2) 100%);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 24px;
+    }
+
+    .card-header {
+      background: linear-gradient(90deg, var(--verde) 0%, var(--azul) 100%);
+      padding: 14px 22px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .card-header-icon { font-size: 1.4rem; }
+
+    .card-header-text {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.1rem;
+      letter-spacing: 0.12em;
+    }
+
+    .card-body { padding: 24px 22px; }
+
+    /* ---- HEXA STARS ---- */
+    .hexa-section {
+      background: var(--cinza2);
+      border: 1px solid rgba(255,214,0,0.12);
+      border-radius: 12px;
+      padding: 22px 20px;
+      margin-bottom: 24px;
+      text-align: center;
+    }
+
+    .hexa-label {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 700;
+      font-size: 0.75rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.35);
+      margin-bottom: 14px;
+    }
+
+    .hexa-stars {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .star-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .star-svg {
+      width: 42px;
+      height: 42px;
+      filter: drop-shadow(0 0 6px rgba(255,214,0,0.5));
+    }
+
+    .star-svg.empty {
+      filter: none;
+      opacity: 0.18;
+    }
+
+    .star-num {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 0.65rem;
+      letter-spacing: 0.08em;
+      color: rgba(255,255,255,0.25);
+    }
+
+    .star-num.filled { color: var(--amarelo); }
+
+    .hexa-progress-text {
+      margin-top: 12px;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 0.82rem;
+      color: rgba(255,255,255,0.35);
+      letter-spacing: 0.05em;
+    }
+
+    .hexa-progress-text strong { color: var(--amarelo); }
+
+    /* ---- RANKING ---- */
+    .ranking-section {
+      background: var(--cinza2);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 24px;
+    }
+
+    .ranking-header {
+      background: linear-gradient(90deg, #1a1a1a, #222);
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      padding: 13px 20px;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1rem;
+      letter-spacing: 0.15em;
+      color: rgba(255,255,255,0.5);
+    }
+
+    .ranking-row {
+      display: flex;
+      align-items: center;
+      padding: 14px 20px;
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+      gap: 14px;
+      transition: background 0.2s;
+    }
+    .ranking-row:last-child { border-bottom: none; }
+
+    .ranking-pos {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.4rem;
+      width: 28px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .ranking-medal { font-size: 1.3rem; flex-shrink: 0; }
+
+    .ranking-name {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 700;
+      font-size: 1.05rem;
+      flex: 1;
+    }
+
+    .ranking-pts {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.3rem;
+      letter-spacing: 0.05em;
+    }
+
+    .ranking-row.first  { background: rgba(255,214,0,0.06); }
+    .ranking-row.first .ranking-name { color: var(--amarelo); }
+    .ranking-row.first .ranking-pts  { color: var(--amarelo); }
+
+    .ranking-row.second { background: rgba(21,101,192,0.08); }
+    .ranking-row.second .ranking-name { color: #5c9cff; }
+    .ranking-row.second .ranking-pts  { color: #5c9cff; }
+
+    .ranking-row.third  { background: rgba(67,160,71,0.07); }
+    .ranking-row.third .ranking-name { color: #6fcf72; }
+    .ranking-row.third .ranking-pts  { color: #6fcf72; }
+
+    .challenge-text {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: clamp(1.3rem, 5vw, 1.75rem);
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--branco);
+      margin-bottom: 16px;
+    }
+
+    .points-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--amarelo);
+      color: var(--preto);
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.3rem;
+      letter-spacing: 0.08em;
+      padding: 6px 18px;
+      border-radius: 4px;
+    }
+
+    /* ---- TEAMS ---- */
+    .teams-section {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+
+    .team-card {
+      border-radius: 10px;
+      padding: 14px 10px;
+      text-align: center;
+      border: 1px solid rgba(255,255,255,0.06);
+    }
+
+    .team-card.amarelo { background: linear-gradient(160deg, rgba(255,214,0,0.12), rgba(255,214,0,0.04)); border-color: rgba(255,214,0,0.25); }
+    .team-card.azul    { background: linear-gradient(160deg, rgba(21,101,192,0.18), rgba(21,101,192,0.05)); border-color: rgba(21,101,192,0.3); }
+    .team-card.verde   { background: linear-gradient(160deg, rgba(67,160,71,0.15), rgba(67,160,71,0.04)); border-color: rgba(67,160,71,0.25); }
+
+    .team-emoji { font-size: 1.6rem; margin-bottom: 6px; }
+    .team-name {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 700;
+      font-size: 0.78rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.7);
+    }
+    .team-name .highlight-a { color: var(--amarelo); }
+    .team-name .highlight-b { color: #5c9cff; }
+    .team-name .highlight-g { color: #6fcf72; }
+
+    /* ---- REVEAL SECTION (hidden until 18h) ---- */
+    #reveal-section {
+      display: none;
+      animation: fadeIn 1.2s ease forwards;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .reveal-card {
+      background: linear-gradient(135deg, #0d1f0d 0%, #0a1929 100%);
+      border: 2px solid var(--amarelo);
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 24px;
+    }
+
+    .reveal-header {
+      background: var(--amarelo);
+      padding: 14px 22px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .reveal-header-text {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.2rem;
+      letter-spacing: 0.12em;
+      color: var(--preto);
+    }
+
+    .reveal-body { padding: 24px 22px; }
+
+    .reveal-title {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 400;
+      font-size: 0.9rem;
+      color: rgba(255,255,255,0.45);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .reveal-challenge-text {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(1.8rem, 6vw, 2.5rem);
+      line-height: 1.1;
+      color: var(--amarelo);
+      margin-bottom: 20px;
+    }
+
+    .reveal-question {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: rgba(255,255,255,0.7);
+      border-top: 1px solid rgba(255,255,255,0.08);
+      padding-top: 16px;
+      margin-top: 4px;
+    }
+
+    /* ---- TROPHY ANIMATION ---- */
+    .trophy-container {
+      text-align: center;
+      padding: 20px 0;
+    }
+    .trophy-emoji {
+      font-size: 4rem;
+      display: inline-block;
+      animation: trophy-bounce 0.8s ease infinite alternate;
+    }
+    @keyframes trophy-bounce {
+      from { transform: translateY(0) rotate(-5deg); }
+      to { transform: translateY(-12px) rotate(5deg); }
+    }
+
+    /* ---- FOOTER ---- */
+    footer {
+      text-align: center;
+      padding-top: 20px;
+      border-top: 1px solid rgba(255,255,255,0.06);
+    }
+
+    .footer-logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.5rem;
+      letter-spacing: 0.1em;
+      color: rgba(255,255,255,0.15);
+    }
+
+    .footer-sub {
+      font-size: 0.72rem;
+      color: rgba(255,255,255,0.12);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-top: 4px;
+    }
+
+    /* ---- POPUP OVERLAY ---- */
+    #popup-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.85);
+      z-index: 2000;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    #popup-overlay.show { display: flex; }
+
+    .popup-box {
+      background: var(--cinza2);
+      border: 2px solid var(--amarelo);
+      border-radius: 16px;
+      padding: 36px 28px;
+      max-width: 360px;
+      width: 100%;
+      text-align: center;
+      animation: pop-in 0.4s cubic-bezier(0.34,1.56,0.64,1);
+    }
+
+    @keyframes pop-in {
+      from { transform: scale(0.7); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .popup-emoji { font-size: 3.5rem; margin-bottom: 12px; }
+
+    .popup-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 2rem;
+      letter-spacing: 0.08em;
+      color: var(--amarelo);
+      margin-bottom: 10px;
+    }
+
+    .popup-body {
+      font-size: 0.95rem;
+      color: rgba(255,255,255,0.65);
+      line-height: 1.6;
+      margin-bottom: 24px;
+    }
+
+    .popup-btn {
+      background: var(--amarelo);
+      color: var(--preto);
+      border: none;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.2rem;
+      letter-spacing: 0.1em;
+      padding: 12px 32px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: transform 0.15s;
+    }
+    .popup-btn:hover { transform: scale(1.04); }
+
+    /* ---- RESPONSIVE ---- */
+    @media (max-width: 400px) {
+      .teams-section { grid-template-columns: 1fr; }
+      .countdown-grid { gap: 8px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ALERT BANNER -->
+  <div id="alert-banner" onclick="showPopup()">
+    📵 EPA — PRESTA ATENÇÃO NA AGO! SAI DO CELULAR!
+    <button class="close-btn" onclick="event.stopPropagation(); closeBanner()">✕</button>
+  </div>
+
+  <!-- POPUP OVERLAY -->
+  <div id="popup-overlay">
+    <div class="popup-box">
+      <div class="popup-emoji">📵</div>
+      <div class="popup-title">Ei, você!</div>
+      <div class="popup-body">
+        Coloca o celular no bolso e presta atenção na <strong style="color:var(--amarelo)">AGO</strong>!<br><br>
+        Tem coisa importante acontecendo aí — não perde nada por causa da tela! 👀
+      </div>
+      <button class="popup-btn" onclick="closePopup()">TUDO BEM, ENTENDI!</button>
+    </div>
+  </div>
+
+  <div class="wrapper">
+
+    <!-- HEADER -->
+    <header>
+      <div class="flag-stripe">
+        <span class="s1"></span>
+        <span class="s2"></span>
+        <span class="s3"></span>
+      </div>
+      <div class="logo-tag">🏆 Gincaninha JR — 2026</div>
+      <h1>
+        Rumo ao
+        <span class="hexa">Hexa</span>
+      </h1>
+      <p class="subtitle">Empresa JR ADM UFBA · Desafio do Dia</p>
+      <div class="date-badge">
+        <span class="dot"></span>
+        30 de Abril · 2026
+      </div>
+    </header>
+
+    <!-- COUNTDOWN -->
+    <div id="countdown-section">
+      <div class="countdown-label">⏱ Revelação em</div>
+      <div class="countdown-grid">
+        <div class="countdown-unit">
+          <span class="countdown-num" id="cd-h">00</span>
+          <span class="countdown-sub">horas</span>
+        </div>
+        <div class="countdown-sep">:</div>
+        <div class="countdown-unit">
+          <span class="countdown-num" id="cd-m">00</span>
+          <span class="countdown-sub">min</span>
+        </div>
+        <div class="countdown-sep">:</div>
+        <div class="countdown-unit">
+          <span class="countdown-num" id="cd-s">00</span>
+          <span class="countdown-sub">seg</span>
+        </div>
+      </div>
+      <p class="countdown-note">O desafio se revela às 18h (horário de Brasília)</p>
+    </div>
+
+    <!-- CHALLENGE CARD (visible before 18h) -->
+    <div id="challenge-card">
+      <div class="card-header">
+        <span class="card-header-icon">⚽</span>
+        <span class="card-header-text">Desafio de Hoje — AGO Special</span>
+      </div>
+      <div class="card-body">
+        <p class="challenge-text">
+          Um desafio especial está acontecendo durante a AGO, mas só iremos revelar às 18hrs 👀<br><br>
+          O que será que é? Aproveitem a AGO!
+        </p>
+        <div class="points-badge">
+          🏅 50 pontos em jogo
+        </div>
+      </div>
+    </div>
+
+    <!-- HEXA STARS -->
+    <div class="hexa-section">
+      <div class="hexa-label">⭐ Jornada das Estrelas — Hexa em Construção</div>
+      <div class="hexa-stars">
+        <!-- Stars 1-6: all empty -->
+        <div class="star-wrap">
+          <svg class="star-svg empty" viewBox="0 0 51 48" xmlns="http://www.w3.org/2000/svg">
+            <path d="M25.5 2l6.6 13.4 14.8 2.1-10.7 10.4 2.5 14.7L25.5 36l-13.2 6.9 2.5-14.7L4.1 17.5l14.8-2.1z" fill="none" stroke="#fff" stroke-width="2"/>
+          </svg>
+          <span class="star-num">1</span>
+        </div>
+        <div class="star-wrap">
+          <svg class="star-svg empty" viewBox="0 0 51 48" xmlns="http://www.w3.org/2000/svg">
+            <path d="M25.5 2l6.6 13.4 14.8 2.1-10.7 10.4 2.5 14.7L25.5 36l-13.2 6.9 2.5-14.7L4.1 17.5l14.8-2.1z" fill="none" stroke="#fff" stroke-width="2"/>
+          </svg>
+          <span class="star-num">2</span>
+        </div>
+        <div class="star-wrap">
+          <svg class="star-svg empty" viewBox="0 0 51 48" xmlns="http://www.w3.org/2000/svg">
+            <path d="M25.5 2l6.6 13.4 14.8 2.1-10.7 10.4 2.5 14.7L25.5 36l-13.2 6.9 2.5-14.7L4.1 17.5l14.8-2.1z" fill="none" stroke="#fff" stroke-width="2"/>
+          </svg>
+          <span class="star-num">3</span>
+        </div>
+        <div class="star-wrap">
+          <svg class="star-svg empty" viewBox="0 0 51 48" xmlns="http://www.w3.org/2000/svg">
+            <path d="M25.5 2l6.6 13.4 14.8 2.1-10.7 10.4 2.5 14.7L25.5 36l-13.2 6.9 2.5-14.7L4.1 17.5l14.8-2.1z" fill="none" stroke="#fff" stroke-width="2"/>
+          </svg>
+          <span class="star-num">4</span>
+        </div>
+        <div class="star-wrap">
+          <svg class="star-svg empty" viewBox="0 0 51 48" xmlns="http://www.w3.org/2000/svg">
+            <path d="M25.5 2l6.6 13.4 14.8 2.1-10.7 10.4 2.5 14.7L25.5 36l-13.2 6.9 2.5-14.7L4.1 17.5l14.8-2.1z" fill="none" stroke="#fff" stroke-width="2"/>
+          </svg>
+          <span class="star-num">5</span>
+        </div>
+        <div class="star-wrap">
+          <svg class="star-svg empty" viewBox="0 0 51 48" xmlns="http://www.w3.org/2000/svg">
+            <path d="M25.5 2l6.6 13.4 14.8 2.1-10.7 10.4 2.5 14.7L25.5 36l-13.2 6.9 2.5-14.7L4.1 17.5l14.8-2.1z" fill="none" stroke="#fff" stroke-width="2"/>
+          </svg>
+          <span class="star-num">6</span>
+        </div>
+      </div>
+      <p class="hexa-progress-text"><strong>0 de 6</strong> indicadores conquistados — bora buscar todas! 🇧🇷</p>
+    </div>
+
+    <!-- RANKING -->
+    <div class="ranking-section">
+      <div class="ranking-header">🏆 Ranking Atual</div>
+      <div class="ranking-row first">
+        <span class="ranking-medal">🥇</span>
+        <span class="ranking-name">💛 Cebruthius</span>
+        <span class="ranking-pts">125 pts</span>
+      </div>
+      <div class="ranking-row second">
+        <span class="ranking-medal">🥈</span>
+        <span class="ranking-name">💙 Tropa do 2222</span>
+        <span class="ranking-pts">90 pts</span>
+      </div>
+      <div class="ranking-row third">
+        <span class="ranking-medal">🥉</span>
+        <span class="ranking-name">💚 Abacatudos FC</span>
+        <span class="ranking-pts">80 pts</span>
+      </div>
+    </div>
+
+    <!-- TEAMS -->
+    <div class="teams-section">
+      <div class="team-card amarelo">
+        <div class="team-emoji">💛</div>
+        <div class="team-name"><span class="highlight-a">Cebruthius</span></div>
+      </div>
+      <div class="team-card azul">
+        <div class="team-emoji">💙</div>
+        <div class="team-name"><span class="highlight-b">Tropa do 2222</span></div>
+      </div>
+      <div class="team-card verde">
+        <div class="team-emoji">💚</div>
+        <div class="team-name"><span class="highlight-g">Abacatudos FC</span></div>
+      </div>
+    </div>
+
+    <!-- REVEAL SECTION (hidden until 18h) -->
+    <div id="reveal-section">
+      <div class="reveal-card">
+        <div class="reveal-header">
+          <span style="font-size:1.4rem">🔓</span>
+          <span class="reveal-header-text">O desafio dessa tarde era…</span>
+        </div>
+        <div class="reveal-body">
+          <div class="trophy-container">
+            <span class="trophy-emoji">🏆</span>
+          </div>
+          <div class="reveal-title">O desafio secreto da AGO</div>
+          <div class="reveal-challenge-text">
+            O time com mais membros reconhecidos e que apresentaram pautas na AGO ganha 50 pontos!
+          </div>
+          <div class="reveal-question">
+            Quem será que ganhou? 👀🇧🇷
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer>
+      <div class="footer-logo">Gincaninha JR</div>
+      <div class="footer-sub">#RumoAoHexa · Empresa JR ADM UFBA · 2026</div>
+    </footer>
+
+  </div>
+
+  <script>
+    // ---- COUNTDOWN TO 18:00 BRT (UTC-3) ----
+    function getTarget() {
+      const now = new Date();
+      // Build target: today at 18:00 BRT = 21:00 UTC
+      const target = new Date(Date.UTC(
+        now.getUTCFullYear(),
+        now.getUTCMonth(),
+        now.getUTCDate(),
+        21, 0, 0 // 18h BRT = 21h UTC
+      ));
+      return target;
+    }
+
+    function pad(n) { return String(n).padStart(2, '0'); }
+
+    function tick() {
+      const now = new Date();
+      const target = getTarget();
+      const diff = target - now;
+
+      if (diff <= 0) {
+        // Time's up — show reveal
+        document.getElementById('cd-h').textContent = '00';
+        document.getElementById('cd-m').textContent = '00';
+        document.getElementById('cd-s').textContent = '00';
+        showReveal();
+        return;
+      }
+
+      const h = Math.floor(diff / 3600000);
+      const m = Math.floor((diff % 3600000) / 60000);
+      const s = Math.floor((diff % 60000) / 1000);
+
+      document.getElementById('cd-h').textContent = pad(h);
+      document.getElementById('cd-m').textContent = pad(m);
+      document.getElementById('cd-s').textContent = pad(s);
+    }
+
+    function showReveal() {
+      clearInterval(timer);
+      document.getElementById('challenge-card').style.display = 'none';
+      document.getElementById('countdown-section').style.display = 'none';
+      const rev = document.getElementById('reveal-section');
+      rev.style.display = 'block';
+    }
+
+    // Check immediately on load
+    const now = new Date();
+    const target = getTarget();
+    if (now >= target) {
+      showReveal();
+    } else {
+      tick();
+      var timer = setInterval(tick, 1000);
+    }
+
+    // ---- POPUP & BANNER ----
+    let bannerClosed = false;
+
+    function showPopup() {
+      document.getElementById('popup-overlay').classList.add('show');
+    }
+
+    function closePopup() {
+      document.getElementById('popup-overlay').classList.remove('show');
+    }
+
+    function closeBanner() {
+      document.getElementById('alert-banner').style.display = 'none';
+      bannerClosed = true;
+    }
+
+    function isBefore18h() {
+      const now = new Date();
+      const target = getTarget();
+      return now < target;
+    }
+
+    // Auto-show popup after 4 seconds (only before 18h)
+    setTimeout(() => {
+      if (!bannerClosed && isBefore18h()) showPopup();
+    }, 4000);
+
+    // Show popup again every 3 minutes (only before 18h)
+    setInterval(() => {
+      if (isBefore18h()) showPopup();
+    }, 180000);
+
+    // Hide banner automatically at 18h
+    setTimeout(() => {
+      const banner = document.getElementById('alert-banner');
+      if (banner) banner.style.display = 'none';
+    }, Math.max(0, getTarget() - new Date()));
+
+    // Close popup clicking outside
+    document.getElementById('popup-overlay').addEventListener('click', function(e) {
+      if (e.target === this) closePopup();
+    });
+  </script>
+</body>
+</html>
